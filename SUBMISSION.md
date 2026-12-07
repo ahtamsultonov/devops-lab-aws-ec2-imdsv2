@@ -13,7 +13,7 @@ Answer in your own words. Where a question asks for output, paste it in a code b
 ### Q1. Paste the command and the (redacted) output that fetched the role credentials from `169.254.169.254` with IMDSv1. Which three values did you get and what could you do with them from your laptop?
 
 **Your answer:**
-
+```bash
 ubuntu@ip-172-31-12-43:~$ curl -s http://169.254.169.254/latest/meta-data/iam/security-credentials/
 clippy-imds-role-akhtam 
 ubuntu@ip-172-31-12-43:~$ curl -s http://169.254.169.254/latest/meta-data/iam/security-credentials/<role-name-from-the-line-above>                         curl -s http://169.254.169.254/latest/meta-data/iam/security-credentials/clippy-imds-role-akhtam
@@ -25,8 +25,11 @@ ubuntu@ip-172-31-12-43:~$ curl -s http://169.254.169.254/latest/meta-data/iam/se
   "SecretAccessKey" : "REDACTED",
   "Token" : "REDACTED"
     "Expiration" : "2026-12-07T21:26:36Z" }
+}
+ ```
 
   I got three values: the AccessKeyId, the SecretAccessKey and the session Token. I exported them on my laptop (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN) and AWS treated me as the server: 
+```bash
     aws sts get-caller-identity
  aws sts get-caller-identity
 {
@@ -34,13 +37,14 @@ ubuntu@ip-172-31-12-43:~$ curl -s http://169.254.169.254/latest/meta-data/iam/se
     "Account": "686699774218",
     "Arn": "arn:aws:sts::686699774218:assumed-role/clippy-imds-role-akhtam/i-0c84fba0f4a6bcfba"
 }
+```
 
 aws s3 ls The credentials allowed me to list all buckets in the shared AWS account, including sensitive payroll, finance, and Terraform state buckets. With AmazonS3ReadOnlyAccess, I could also download their contents from anywhere in the world until the temporary credentials expired. If the role had AdministratorAccess, an attacker could potentially take control of the entire AWS account. After finishing, I removed the credentials from my environment variables and closed the terminal session.
 
 ### Q2. Paste the `aws ec2 modify-instance-metadata-options` you used and the failed request afterwards. What is different about an IMDSv2 request, and why does a simple SSRF bug usually fail against it?
 
 **Your answer:**
-
+```bash
 aws ec2 modify-instance-metadata-options \
   --instance-id i-0c84fba0f4a6bcfba \
   --http-tokens required \
@@ -55,10 +59,12 @@ aws ec2 modify-instance-metadata-options \
         "HttpEndpoint": "enabled",
         "HttpProtocolIpv6": "disabled",
         "InstanceMetadataTags": "disabled"
-    }
         }
+    }
+```
 
 I also detached AmazonS3ReadOnlyAccess from the role, so it has no permissions left:
+```bash
 aws iam detach-role-policy \
   --role-name clippy-imds-role-akhtam \
   --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
@@ -67,7 +73,7 @@ aws iam list-attached-role-policies \
 {
     "AttachedPolicies": []
 }
-
+```
 Then, from inside the server, the old request fails and the IMDSv2 one still works:
 ubuntu@ip-172-31-13-63:~$ curl -s -o /dev/null -w '%{http_code}\n' \
 http://169.254.169.254/latest/meta-data/iam/security-credentials/
