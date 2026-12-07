@@ -91,7 +91,7 @@ The hop limit of 1 adds extra protection by stopping metadata responses from rea
 ### Q3. Paste the output of `./verify.sh`. It must end with **ALL CHECKS PASSED**.
 
 **Your answer:**
-
+```bash
 Akhtam@AkhtamSultonov:~/devops-lab-aws-ec2-imdsv2$ ./verify.sh
 Your handle (from your IAM user name): akhtam
 == The server ==
@@ -110,11 +110,12 @@ PASS  IMDSv2 (PUT for a token, then GET with the token) still works: 200
 PASS  Clippy still answers on port 80
 
 ALL CHECKS PASSED (12/12)
+```
 
 ### Q4. **Tear down.** Paste the output of `./verify-teardown.sh`. It must end with **TEARDOWN VERIFIED**.
 
 **Your answer:**
-
+```bash
 Akhtam@AkhtamSultonov:~/devops-lab-aws-ec2-imdsv2$ ./verify-teardown.sh
 Checking account 686699774218, region us-east-1, handle akhtam
 PASS  no running or stopped server tagged lab=aws-ec2-imdsv2 and student=akhtam
@@ -124,3 +125,4 @@ PASS  no role or instance profile clippy-imds-role-akhtam
 PASS  no clippy-imds.pem file left
 
 TEARDOWN VERIFIED (5/5) in account 686699774218
+```
