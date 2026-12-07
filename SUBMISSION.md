@@ -75,6 +75,7 @@ aws iam list-attached-role-policies \
 }
 ```
 Then, from inside the server, the old request fails and the IMDSv2 one still works:
+```bash
 ubuntu@ip-172-31-13-63:~$ curl -s -o /dev/null -w '%{http_code}\n' \
 http://169.254.169.254/latest/meta-data/iam/security-credentials/
 401
@@ -82,6 +83,7 @@ ubuntu@ip-172-31-13-63:~$ TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/a
   -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
 ubuntu@ip-172-31-13-63:~$ curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/iam/security-credentials/ 
 clippy-imds-role-akhtam
+```
 
 IMDSv2 first needs a PUT request to get a temporary token. Then that token must be included in the GET request to access metadata. A simple SSRF attack usually cannot do this, so AWS rejects the request with a 401 error.
 The hop limit of 1 adds extra protection by stopping metadata responses from reaching containers or proxies. AWS CLI and SDKs still work because they handle the token automatically.
